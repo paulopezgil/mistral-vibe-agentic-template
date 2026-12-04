@@ -9,7 +9,9 @@ usage() {
 Usage: start-branch.sh <feat|fix|hotfix> <issue> <slug>
 
 Creates <type>/<issue>-<slug> from origin/dev (feat, fix) or origin/main (hotfix)
-and switches to it. Untracked files (such as the plan in docs/plans/) come along.
+and switches to it. If docs/plans/<issue>-*.md exists and is not committed yet,
+it becomes the branch's first commit: docs(plan): <slug> (#<issue>).
+Other untracked files come along uncommitted.
 
   <type>   feat | fix | hotfix
   <issue>  GitHub issue number
@@ -65,6 +67,19 @@ if git show-ref --quiet --verify "refs/remotes/origin/$branch"; then
 fi
 
 git switch --quiet --no-track -c "$branch" "$base"
-
 echo "On branch $branch (from $base)."
+
+# Commit this issue's plan (only this one) so it lives in the repository.
+shopt -s nullglob
+plans=(docs/plans/"${issue}"-*.md)
+shopt -u nullglob
+if [[ ${#plans[@]} -gt 1 ]]; then
+    echo "Warning: several plans for #$issue (${plans[*]}); commit the right one yourself." >&2
+elif [[ ${#plans[@]} -eq 1 ]] && [[ -n "$(git status --porcelain -- "${plans[0]}")" ]]; then
+    git add -- "${plans[0]}"
+    git commit --quiet -m "docs(plan): ${slug//-/ } (#$issue)" -- "${plans[0]}"
+    echo "Committed ${plans[0]}."
+elif [[ ${#plans[@]} -eq 0 ]]; then
+    echo "Warning: no plan found at docs/plans/$issue-*.md" >&2
+fi
 echo "When done: .vibe/skills/git/scripts/open-feature-pr.sh --title \"${type/hotfix/fix}(<scope>): <subject> (#$issue)\""

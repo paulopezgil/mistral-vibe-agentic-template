@@ -19,7 +19,8 @@ enabled_skills = ["git", "backend", "database", "frontend"]
 # and the pre_tool hook (hooks.toml) denies writes anywhere else.
 # process_start is disabled so every shell command goes through bash, which the
 # hook checks against a read-only allowlist (git status/log/diff/show/fetch/branch,
-# ls, cat, rg, grep, find, gh issue/pr view/list).
+# ls, cat, head, tail, wc, rg, grep, find, gh issue/pr view/list).
+# Subagents it starts (agents_spawn) get the planner's rules from the hook.
 # No MCP servers are configured; add "<server>_*" here for any write-capable one.
 disabled_tools = ["process_start"]
 

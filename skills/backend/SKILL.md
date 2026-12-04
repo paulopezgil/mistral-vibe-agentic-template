@@ -10,7 +10,7 @@ This skill provides routing and reference files for backend development.
 
 | Task | Reference file | Scripts |
 |------|-----------------|---------|
-| Design API contracts | `references/api-contract.md` | `check-openapi.sh` (pending stack) |
+| Design API contracts | `references/api-contract.md` | `scripts/check-openapi.sh` |
 | Handle errors properly | `references/errors.md` | (none) |
 | Implement authentication | `references/auth.md` | (none) |
 | Add observability | `references/observability.md` | (none) |
@@ -22,7 +22,7 @@ This skill provides routing and reference files for backend development.
 2. **Error handling?** Read `references/errors.md`. Use RFC 9457 (Problem Details) format.
 3. **Authentication?** Read `references/auth.md`. Check on every request server-side.
 4. **Adding metrics/logging?** Read `references/observability.md`. Use OpenTelemetry and structured logs.
-5. **Framework patterns?** Read `references/framework.md` (stack-specific, see docs/future/stack-decision.md).
+5. **Framework patterns?** Read `references/framework.md` (stack-specific; filled in once the project picks its framework).
 
 ## Conventions
 
@@ -32,8 +32,6 @@ This skill provides routing and reference files for backend development.
 - Logs are structured JSON with correlation IDs; no secrets or PII
 - Changes to API contracts that break clients require a `!` commit and an ADR
 
-## References
+## Scripts
 
-- ADR: `docs/adr/0004-...` (backend design principles, pending)
-- Research: `docs/research/skill-sources.md` (third-party sources)
-- Future: `docs/future/stack-decision.md` (framework choice)
+- Script: `scripts/check-openapi.sh [SPEC] [--base REF]` validates the OpenAPI spec (Redocly CLI) and lists breaking changes against `origin/dev` (oasdiff). Run it from the project root as `.vibe/skills/backend/scripts/check-openapi.sh` whenever the spec changes. A breaking change fails unless the branch adds an ADR in `docs/adr/`; the PR title then needs a `!`.

@@ -80,7 +80,10 @@ See `release.md`.
 
 ## Parallel work
 
-The builder works in the checkout its Vibe session runs in, switching branches with `start-branch.sh`. For several issues at once, give each session its own checkout with Vibe's `--worktree` flag.
+The builder works in the checkout its Vibe session runs in, switching branches with `start-branch.sh`. For several issues at once, a human starts each session in its own checkout with Vibe's `--worktree` flag, for example `vibe --worktree wt-123 --agent builder "Implement issue #123"`.
+
+- Vibe creates the worktree from the remote's default branch (`main`), so `.vibe/` must be committed on `main`, or the worktree has no agents and no guard.
+- `start-branch.sh` then switches the worktree to `feat/123-...` from `origin/dev`. The worktree's own branch (`wt-123`, or `vibe/<name>` without a name) is left unused; delete it with `git branch -D` when you clean up.
 
 ## Merge strategies
 

@@ -30,39 +30,44 @@ Migrations are SQL files in `migrations/` directory, named `<timestamp>_<descrip
 
 BEGIN;
 
--- Step 1: Add new columns (nullable)
+-- Add new columns (nullable: no table rewrite)
 ALTER TABLE auth_tokens
   ADD COLUMN refresh_token_hash VARCHAR(255) NULL,
   ADD COLUMN refresh_expires_at TIMESTAMPTZ NULL;
 
--- Step 2: Create indexes
-CREATE INDEX CONCURRENTLY idx_refresh_token_hash 
-  ON auth_tokens(refresh_token_hash);
+-- Backfill only if needed, in batches, in a separate migration.
 
--- Step 3: Backfill (only if needed; most new columns don't need backfill)
--- UPDATE auth_tokens SET refresh_token_hash = ... WHERE refresh_token_hash IS NULL;
-
--- Rollback notes:
--- - Drop the new columns: ALTER TABLE auth_tokens DROP COLUMN refresh_token_hash, DROP COLUMN refresh_expires_at;
--- - Drop the index: DROP INDEX idx_refresh_token_hash;
+-- Rollback: ALTER TABLE auth_tokens DROP COLUMN refresh_token_hash, DROP COLUMN refresh_expires_at;
 
 COMMIT;
 ```
 
-## Linting
+`CREATE INDEX CONCURRENTLY` cannot run inside a transaction, so the index goes in its own migration file without `BEGIN`/`COMMIT`:
 
-Use Squawk to check migrations for common issues:
+```sql
+-- 2026-12-03_add_refresh_token_index.sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_refresh_token_hash
+  ON auth_tokens(refresh_token_hash);
 
-```bash
-npx squawk-cli migrations/
+-- Rollback: DROP INDEX CONCURRENTLY idx_refresh_token_hash;
 ```
 
-It detects:
-- Adding NOT NULL columns without defaults
-- Removing columns used in code
-- Missing indexes on foreign keys
-- N+1 query patterns
-- And many more
+## Linting
+
+Run Squawk on every new migration before committing it:
+
+```bash
+.vibe/skills/database/scripts/lint-migrations.sh            # new *.sql under migrations/ on this branch
+.vibe/skills/database/scripts/lint-migrations.sh path/to/0042_x.sql
+```
+
+Squawk reads the SQL only (it does not connect to a database) and flags statements that lock or break a live Postgres database, for example:
+- `CREATE INDEX` without `CONCURRENTLY` (blocks writes while it builds)
+- adding a column with `NOT NULL` or a volatile default in a way that rewrites the table
+- changing a column type, renaming a column or table (breaks running code)
+- adding a constraint without `NOT VALID` (scans the table under lock)
+
+It does not know your application code: it can't tell whether a dropped column is still used, or find N+1 queries. Those stay a review job.
 
 ## References
 

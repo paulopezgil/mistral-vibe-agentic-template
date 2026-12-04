@@ -59,5 +59,4 @@ Don't worry about bundling commits; the **PR is squashed**, so the history stays
 
 - Branching: `branching.md`
 - Pull requests: `feature-pr.md`
-- Versioning: `docs/guides/manual-release.md`
-- ADR: `docs/adr/0012-conventional-commits.md`
+- Releases: `release.md`

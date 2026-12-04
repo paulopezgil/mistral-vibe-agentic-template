@@ -1,6 +1,6 @@
 # Backend framework
 
-**This file is waiting for the stack decision.** See `docs/future/stack-decision.md`.
+**This file is waiting for the stack decision.** Fill it in once the project chooses its stack.
 
 ## What goes here
 

@@ -32,7 +32,7 @@ Paths are relative to this skill folder. Run them from the project root as `.vib
 **`scripts/start-branch.sh <feat|fix|hotfix> <issue> <slug>`**
 - Creates `<type>/<issue>-<slug>` from `origin/dev` (or `origin/main` for hotfix) and switches to it, in the current checkout.
 - Refuses if tracked files have uncommitted changes or the branch already exists.
-- Untracked files, such as the plan in `docs/plans/`, come along.
+- Commits the issue's plan (`docs/plans/<issue>-*.md`) as the branch's first commit, `docs(plan): <slug> (#<issue>)`, so plans live in the repository. Other untracked files come along uncommitted.
 
 **`scripts/open-feature-pr.sh --title "<conventional title> (#<issue>)" [--summary TEXT] [--evidence TEXT]`**
 - Pushes the branch and opens a PR into `dev` (or `main` for `hotfix/*`).

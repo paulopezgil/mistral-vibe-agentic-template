@@ -57,7 +57,7 @@ Instrument:
 - Business events (login, payment, etc.)
 - Errors (with stacktrace in trace, not log)
 
-Stack-specific instrumentation: see `docs/future/stack-decision.md` and `framework.md`.
+Stack-specific instrumentation: see `framework.md`.
 
 ## References
 

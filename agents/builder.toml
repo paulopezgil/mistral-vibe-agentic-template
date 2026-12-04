@@ -11,15 +11,20 @@ display_name = "Builder"
 description = "Implements an approved plan test-first on an issue branch and opens a PR; never merges"
 system_prompt_id = "builder"
 
-# git: branches, commits, PRs. backend/database/frontend: implementation practices.
-enabled_skills = ["git", "backend", "database", "frontend"]
+# dev-loop: test-first, debugging, verification (how the builder works).
+# git: branches, commits, PRs. backend/database/frontend: practices and checks
+# (check-openapi.sh, lint-migrations.sh).
+enabled_skills = ["dev-loop", "git", "backend", "database", "frontend"]
 
 # All tools stay enabled. Restrictions are enforced outside this file:
 #   - config.toml outside_workdir = "deny": file and shell tools cannot reach
 #     outside the working directory.
-#   - pre_tool hook (hooks.toml): denies writes outside the repository, to .vibe/
-#     or .github/, and any file change or commit while on main or dev; denies
-#     git merge, gh pr merge, force pushes, and pushes to main or dev.
+#   - pre_tool hook (hooks.toml): denies writes outside the repository and to
+#     .vibe/ or .github/ (also via the shell); on main or dev allows only
+#     read-only commands, git switch and the skill scripts; denies git merge,
+#     gh pr merge, gh api merge/protection calls, force pushes, pushes to main
+#     or dev, and deleting or resetting main or dev. Subagents the builder starts
+#     get the same rules.
 #     This is an early warning, not a security boundary.
 #   - GitHub branch protection on main and dev, plus a token without merge
 #     rights: the real control.

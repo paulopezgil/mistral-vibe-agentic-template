@@ -38,7 +38,7 @@ If using session cookies:
 
 - Recommended for privileged operations.
 - Implement via TOTP or SMS (or third-party).
-- Stack-specific details: see `docs/future/stack-decision.md`.
+- Stack-specific details: see `framework.md`.
 
 ## References
 
