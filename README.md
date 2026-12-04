@@ -1,23 +1,27 @@
 # Mistral Vibe Configuration
 
-A drop-in `.vibe/` folder for Mistral Vibe 3.2.x. Put it in a project and you get Planner, Builder and Explore agents, five skills, and a guard hook. There is nothing else to install or run.
+A drop-in `.vibe/` folder for Mistral Vibe 3.2.x. Put it in a project and you get Planner, Builder and Explore agents, six skills, and a guard hook.
 
 ## Install
 
-Copy the folder into the project and commit it:
+1. Copy this repository into the project as `.vibe/`:
 
-```bash
-cd my-project
-git clone --depth 1 https://github.com/paulopezgil/mistral-vibeagentic-templates .vibe
-rm -rf .vibe/.git
-git add .vibe && git commit -m "chore: add Vibe agents"
-```
+   ```bash
+   cd my-project
+   git clone --depth 1 https://github.com/paulopezgil/mistral-vibeagentic-templates .vibe
+   rm -rf .vibe/.git
+   ```
 
-Commit it to `main` as well as `dev`: Vibe's `--worktree` creates new worktrees from the default branch, and a worktree without `.vibe/` has no agents and no guard. (A git submodule has the same problem, because new worktrees don't check out submodules, so copying is recommended.)
+2. Run `vibe` in the project root, with the default agent (no `--agent`). Vibe asks to trust the folder the first time; it only loads a project's `.vibe/` from a trusted folder.
+3. Type `/init` (or say "run the init skill"). It creates `docs/plans/` and `docs/adr/`, adds `.vibe/logs/` and `.vibe/sessions/` to the project's `.gitignore`, and writes `AGENTS.md`: the workflow block, plus a `## Project` section with your commands, layout and stack, found by Explore subagents. It asks before running your tests, never commits, and lists the TODOs it couldn't confirm.
 
-Requirements on the machine: `vibe` 3.2+, `git`, `jq` (used by the hooks), and `gh` (authenticated) for issues and PRs. The backend and database checks also need `oasdiff` plus Redocly CLI, and `squawk`; the scripts fall back to `npx` where possible.
+Review the changes and commit `.vibe/`, `AGENTS.md` and `docs/` yourself, on `main` as well as `dev`: Vibe's `--worktree` creates new worktrees from the default branch, and a worktree without `.vibe/` has no agents and no guard. Copy rather than use a git submodule, because new worktrees don't check out submodules.
 
-Vibe only loads a project's `.vibe/` from a **trusted folder**; it asks the first time you start it in the project.
+After updating `.vibe/`, run `/init` again: it refreshes the workflow block in `AGENTS.md` (between `<!-- vibe-template:start -->` and `<!-- vibe-template:end -->`) and updates the project section.
+
+`init` only works with the default agent. The Planner can only write in `docs/plans/` and `docs/adr/`, and the Builder can't change files on `main` or `dev`, so neither has the skill.
+
+Requirements on the machine: `vibe` 3.2+, `git`, `jq` (used by the hooks), and `gh` (authenticated) for issues and PRs; `init.sh` warns if any is missing. The backend and database checks also need `oasdiff` plus Redocly CLI, and `squawk`; the scripts fall back to `npx` where possible.
 
 ## Use
 
@@ -39,6 +43,8 @@ You can also switch agents inside one session with `/agent planner` and `/agent 
 agents/        planner.toml, builder.toml, explore.toml
 prompts/       system prompts (system_prompt_id -> prompts/<id>.md)
 skills/        each: SKILL.md + references/ (+ scripts/)
+  init/        sets up the project: docs/, .gitignore, AGENTS.md (default agent, /init)
+    scripts/   init.sh
   dev-loop/    test-first, debugging, verification (the builder's method)
   git/         branching, commits, PRs, hotfixes, releases
     scripts/   start-branch.sh, open-feature-pr.sh
