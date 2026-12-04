@@ -1,35 +1,20 @@
 # Release process
 
-The release process moves finished work from `dev` into a tagged version on `main`.
+A release moves finished work from `dev` into a tagged version on `main`. **A human does it**; agents don't open release PRs, merge, or tag. Release automation (version calculation, changelog, tags) is not set up yet.
 
-## Current status
+## Manual steps
 
-**Manual release** is documented in `docs/guides/manual-release.md`.
-
-**Release automation** is pending (see `docs/future/p3-release-automation.md`). The goal is to replace manual steps with CI.
-
-## For now: manual steps
-
-See `docs/guides/manual-release.md` for:
-1. Determining the new version (X.Y.Z based on commit types since the last tag).
-2. Opening a PR `dev` → `main` titled `vX.Y.Z - Headline`.
-3. Merging with a merge commit (creates one clean release commit).
-4. Tagging the commit with `vX.Y.Z`.
-5. Back-merging `main` → `dev`.
-
-## Future: automated release
-
-The plan (P3) is to automate:
-- Version calculation (from commit types using **git-cliff**).
-- Changelog generation.
-- Tag creation.
-- Back-merge PR opening.
-
-The human decides *when* to release and writes the headline. CI handles the rest.
+1. **Pick the version** `X.Y.Z` from the Conventional Commits on `dev` since the last tag (`git log $(git describe --tags --abbrev=0)..origin/dev --oneline`):
+   - any `!` or `BREAKING CHANGE` → major (`X+1.0.0`)
+   - any `feat` → minor (`X.Y+1.0`)
+   - otherwise → patch (`X.Y.Z+1`)
+2. **Open a PR `dev` → `main`** titled `vX.Y.Z - <headline>`.
+3. **Merge it with a merge commit** (not squash), so `main` gets one release commit.
+4. **Tag that commit:** `git tag -a vX.Y.Z -m "vX.Y.Z - <headline>"` and `git push origin vX.Y.Z`.
+5. **Back-merge `main` → `dev`** with a PR, so hotfixes on `main` reach `dev`.
 
 ## References
 
-- Versioning: `docs/guides/manual-release.md`
 - Conventional Commits: `commits.md`
-- Future: `docs/future/p3-release-automation.md`
-- ADR: `docs/adr/0011-git-flow-branching.md`, `docs/adr/0012-conventional-commits.md`
+- Branches: `branching.md`
+- Hotfixes: `hotfix.md`

@@ -20,7 +20,7 @@ This skill provides routing and reference files for frontend development.
 1. **New component?** Read `references/components.md`. Small, composable, colocated tests.
 2. **Managing state?** Read `references/state.md`. Keep it minimal and derived where possible.
 3. **Accessibility?** Read `references/a11y.md`. Semantic HTML first, keyboard navigation, contrast.
-4. **Framework patterns?** Read `references/framework.md` (stack-specific, see docs/future/stack-decision.md).
+4. **Framework patterns?** Read `references/framework.md` (stack-specific; filled in once the project picks its framework).
 
 ## Conventions
 
@@ -31,9 +31,3 @@ This skill provides routing and reference files for frontend development.
 - Semantic HTML first, then CSS
 - Keyboard navigation works (not just mouse)
 - Color contrast meets WCAG AA standard
-
-## References
-
-- ADR: `docs/adr/0004-...` (frontend design principles, pending)
-- Research: `docs/research/skill-sources.md` (Addy Osmani sources, Vercel patterns)
-- Future: `docs/future/stack-decision.md` (framework choice)

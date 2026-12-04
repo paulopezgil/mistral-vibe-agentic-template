@@ -10,7 +10,7 @@ This skill provides routing and reference files for database development.
 
 | Task | Reference file | Scripts |
 |------|-----------------|---------|
-| Design migrations safely | `references/migrations.md` | `lint-migrations.sh` (pending stack) |
+| Design migrations safely | `references/migrations.md` | `scripts/lint-migrations.sh` |
 | Write efficient queries | `references/queries.md` | (none) |
 | Use Postgres best practices | `references/postgres-rules.md` | (none) |
 
@@ -33,8 +33,6 @@ This skill provides routing and reference files for database development.
 - Queries are parameterized; never concatenate SQL
 - Foreign key indexes are created for performance
 
-## References
+## Scripts
 
-- ADR: `docs/adr/0004-...` (database design principles, pending)
-- Research: `docs/research/skill-sources.md` (Supabase, Squawk, Timescale sources)
-- Future: `docs/future/stack-decision.md` (database host choice)
+- Script: `scripts/lint-migrations.sh [--base REF] [FILE...]` runs Squawk on the SQL migrations this branch adds (new `*.sql` under a `migrations/` folder). Run it from the project root as `.vibe/skills/database/scripts/lint-migrations.sh` before committing a migration. Needs `squawk` (or `npx`).

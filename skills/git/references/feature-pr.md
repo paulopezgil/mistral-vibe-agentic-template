@@ -31,32 +31,34 @@ fix(db): handle null pooling edge case (#456)
 
 ## PR body
 
-The PR description is built from `.github/PULL_REQUEST_TEMPLATE.md`:
+The script builds the body itself (there is no `.github/PULL_REQUEST_TEMPLATE.md`):
 
-```markdown
+````markdown
 Closes #123
 
-## Link to plan
-See [plan](docs/plans/123-add-refresh-tokens.md)
-
 ## Summary
-Adds a refresh token endpoint and secure flow to keep users logged in longer.
+
+Adds POST /auth/refresh and token rotation.
 
 ## Evidence
-Tests run:
+
 ```
 ✓ POST /auth/refresh returns new token
 ✓ Old token no longer works after refresh
-✓ Concurrent refreshes don't create duplicate tokens
+12 passed, 0 failed
 ```
 
-## Checklist
-- [x] Tests written first
-- [x] All tests passing
-- [x] Docs updated
-- [x] No unrelated changes
-- [x] PR title is Conventional Commit + (#issue)
-```
+## Plan
+
+<details><summary>docs/plans/123-add-refresh-tokens.md</summary>
+...the plan file...
+</details>
+
+---
+Opened by an agent. Only humans merge.
+````
+
+What goes into `--evidence` is described in the dev-loop skill (`references/verification.md`).
 
 ## Merge strategy
 

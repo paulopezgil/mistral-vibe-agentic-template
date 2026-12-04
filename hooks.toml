@@ -1,20 +1,22 @@
 # Vibe hooks
 # Docs: https://docs.mistral.ai/vibe/code/cli/hooks
 #
-# pre_tool payloads carry no agent name, so session-agent records the session's
-# agent on every turn (pre_agent) and pre-tool-guard looks it up by session_id.
-# Switching agents with /agent takes effect on the next turn.
+# pre_tool payloads carry no agent name, so session-agent records the agent
+# before every model call (pre_llm) and pre-tool-guard looks it up by
+# session_id. Subagents have their own session_id and a parent_session_id;
+# the guard applies the parent's rules when the parent is the planner or
+# builder. Switching agents with /agent takes effect on the next model call.
 
 [[hooks]]
 name = "session-agent"
-type = "pre_agent"
+type = "pre_llm"
 description = "Record which agent this session is running, for pre-tool-guard"
 command = ".vibe/hooks/session-agent.sh"
 
 [[hooks]]
 name = "session-agent-cleanup"
 type = "session_end"
-description = "Forget the session's recorded agent"
+description = "Forget the session's recorded agent and prune old records"
 command = ".vibe/hooks/session-agent.sh"
 
 # strict = true: if the guard crashes, times out, or prints non-JSON, the tool
@@ -22,7 +24,7 @@ command = ".vibe/hooks/session-agent.sh"
 [[hooks]]
 name = "pre-tool-guard"
 type = "pre_tool"
-description = "Planner/builder path and shell-command guard (early warning; branch protection is the real control)"
-match = "re:bash|process_start|write_file|edit"
+description = "Planner/builder/explore path and shell-command guard (early warning; branch protection is the real control)"
+match = "re:bash|process_start|write_file|edit|search_replace"
 command = ".vibe/hooks/pre-tool-guard.sh"
 strict = true

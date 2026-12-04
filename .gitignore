@@ -1,16 +1,9 @@
-# Environment
+# This file applies inside the project's .vibe/ folder once it is installed,
+# so it only ignores files that never belong in a config folder.
+
+# Secrets
 .env
 .env.*
-!.env.example
-
-# Vibe
-.vibe/logs/
-.vibe/sessions/
-
-# Node
-node_modules/
-package-lock.json
-yarn.lock
 
 # OS
 .DS_Store
@@ -22,8 +15,3 @@ Thumbs.db
 *.swp
 *.swo
 *~
-.project
-.settings/
-
-# Worktrees
-../wt/
