@@ -1,0 +1,50 @@
+---
+name: git
+description: >
+  Loaded when the agent needs to work with branches, commits, or PRs.
+  Used by Planner for branch and commit conventions, and by Builder to create
+  the issue branch, commit, and open the PR.
+---
+
+# Git Skill
+
+This skill provides routing, reference files, and scripts for Git operations.
+
+| Task | Reference file | Script |
+|------|-----------------|---------|
+| Understand branch names and structure | `references/branching.md` | `scripts/start-branch.sh` |
+| Write good commits | `references/commits.md` | (none) |
+| Create a feature PR with evidence | `references/feature-pr.md` | `scripts/open-feature-pr.sh` |
+| Fix a production bug | `references/hotfix.md` | `scripts/start-branch.sh hotfix ...`, `scripts/open-feature-pr.sh` |
+| Release a version | `references/release.md` | (manual) |
+
+## Before you start
+
+1. **New branch?** Read `references/branching.md`, then run `scripts/start-branch.sh <feat|fix|hotfix> <issue> <slug>`.
+2. **Committing?** Read `references/commits.md` for Conventional Commit format and when to commit.
+3. **Opening a PR?** Read `references/feature-pr.md`, then run `scripts/open-feature-pr.sh --title ...`.
+4. **Hotfix?** Read `references/hotfix.md`; same flow with type `hotfix` (branches from `main`, PR into `main`).
+
+## Scripts
+
+Paths are relative to this skill folder. Run them from the project root as `.vibe/skills/git/scripts/<name>.sh`.
+
+**`scripts/start-branch.sh <feat|fix|hotfix> <issue> <slug>`**
+- Creates `<type>/<issue>-<slug>` from `origin/dev` (or `origin/main` for hotfix) and switches to it, in the current checkout.
+- Refuses if tracked files have uncommitted changes or the branch already exists.
+- Untracked files, such as the plan in `docs/plans/`, come along.
+
+**`scripts/open-feature-pr.sh --title "<conventional title> (#<issue>)" [--summary TEXT] [--evidence TEXT]`**
+- Pushes the branch and opens a PR into `dev` (or `main` for `hotfix/*`).
+- Checks the title is a Conventional Commit ending with `(#<issue>)`; `--title` is required.
+- The body closes the issue and includes the summary, evidence, and the plan from `docs/plans/<issue>-*.md` if present.
+- Refuses on `main`, `dev`, or with uncommitted changes to tracked files.
+
+## Conventions
+
+- **Branch names**: `feat|fix/<issue>-<slug>` or `hotfix/<issue>-<slug>`
+- **Slugs**: kebab-case, at most 5 words, e.g., `add-refresh-tokens`
+- **Commits**: Conventional Commits with optional scope, e.g., `feat(auth): add refresh tokens`
+- **PR title**: One Conventional Commit that becomes the squash merge, e.g., `feat(auth): add refresh tokens (#123)`
+
+See the reference files for details.

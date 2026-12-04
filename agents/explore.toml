@@ -1,0 +1,18 @@
+# Explore subagent
+# Docs: https://docs.mistral.ai/vibe/code/cli/agents
+#
+# Replaces Vibe's built-in "explore" subagent of the same name. Called by the
+# planner (and builder) through the task tool; returns text only.
+
+agent_type = "subagent"
+display_name = "Explore"
+description = "Read-only search: reads docs/ and code, checks claims against the code, and answers with path:line references"
+system_prompt_id = "explore"
+
+# An empty enabled_skills means "no filter" (every skill loads), so skills are
+# turned off with a disabled_skills wildcard instead.
+disabled_skills = ["*"]
+
+# Allow-list: only these tools exist for this agent. No shell, no writes.
+# Vibe 3.2.1 has no separate file-listing tool; grep is the search tool.
+enabled_tools = ["read_file", "grep"]
