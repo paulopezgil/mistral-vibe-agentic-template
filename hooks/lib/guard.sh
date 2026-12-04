@@ -221,15 +221,23 @@ _guard_builder_shell() {
     lcmd=$(_lower "$cmd")
 
     # Skill scripts, as long as nothing else in the command touches .vibe/ or .github/.
+    # This only exempts the command from the .vibe/ check below; the merge and
+    # push checks still run on the whole command. (Shell syntax stays allowed
+    # here: open-feature-pr.sh takes --evidence "$(npm test 2>&1 | tail)".)
     local is_script=0
     if [[ "$cmd" =~ $_SKILL_SCRIPT_RE ]]; then
         local rest="${cmd#"${BASH_REMATCH[0]}"}"
         _touches_config "$rest" || is_script=1
     fi
 
-    # On main or dev: only read-only commands, switching branches, and skill scripts.
+    # On main or dev: only read-only commands, switching branches, and a plain
+    # start-branch.sh call (no other script, and no shell syntax, so nothing
+    # can ride along after it).
     if [[ "${GUARD_BRANCH:-}" =~ $PROTECTED_BRANCH_RE ]]; then
-        if (( is_script )) || [[ "$cmd" =~ ^git${S}+(switch|checkout)${S}+[A-Za-z0-9._/-]+${S}*$ ]]; then
+        if ! _has_shell_syntax "$cmd" && [[ "$cmd" =~ ^((bash|sh)${S}+)?(\./)?\.vibe/skills/git/scripts/start-branch\.sh(${S}|$) ]]; then
+            _allow; return 0
+        fi
+        if [[ "$cmd" =~ ^git${S}+(switch|checkout)${S}+[A-Za-z0-9._/-]+${S}*$ ]]; then
             _allow; return 0
         fi
         if _guard_readonly_shell "$cmd" "builder" >/dev/null; then

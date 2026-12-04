@@ -8,14 +8,16 @@ A drop-in `.vibe/` folder for Mistral Vibe 3.2.x. Put it in a project and you ge
 
    ```bash
    cd my-project
-   git clone --depth 1 https://github.com/paulopezgil/mistral-vibeagentic-templates .vibe
+   git clone --depth 1 https://github.com/paulopezgil/mistral-vibe-agentic-template .vibe
    rm -rf .vibe/.git
    ```
 
 2. Run `vibe` in the project root, with the default agent (no `--agent`). Vibe asks to trust the folder the first time; it only loads a project's `.vibe/` from a trusted folder.
 3. Type `/init` (or say "run the init skill"). It creates `docs/plans/` and `docs/adr/`, adds `.vibe/logs/` and `.vibe/sessions/` to the project's `.gitignore`, and writes `AGENTS.md`: the workflow block, plus a `## Project` section with your commands, layout and stack, found by Explore subagents. It asks before running your tests, never commits, and lists the TODOs it couldn't confirm.
 
-Review the changes and commit `.vibe/`, `AGENTS.md` and `docs/` yourself, on `main` as well as `dev`: Vibe's `--worktree` creates new worktrees from the default branch, and a worktree without `.vibe/` has no agents and no guard. Copy rather than use a git submodule, because new worktrees don't check out submodules.
+Review the changes and send them in through a pull request like any other change: `main` and `dev` are protected, so commit `.vibe/`, `AGENTS.md` and `docs/` on a branch (for example `chore/vibe-setup`, cut from `dev`) and open a PR into `dev`.
+
+The setup reaches `main` with the next release. Until then, don't use Vibe's `--worktree`: it creates worktrees from the default branch (`main`), and a worktree without `.vibe/` has no agents and no guard. If you need it sooner, open a second PR with the same commit into `main`. Copy the folder rather than using a git submodule, because new worktrees don't check out submodules.
 
 After updating `.vibe/`, run `/init` again: it refreshes the workflow block in `AGENTS.md` (between `<!-- vibe-template:start -->` and `<!-- vibe-template:end -->`) and updates the project section.
 
@@ -85,7 +87,7 @@ All agents use the default model.
 
 **Builder denylist.**
 - writes to `.vibe/` or `.github/`, in any case and through the shell too (skill scripts excepted)
-- on `main`/`dev`, anything but read-only commands, `git switch <branch>` and skill scripts
+- on `main`/`dev`, anything but read-only commands, `git switch <branch>` and a plain `start-branch.sh` call (no `;`, `&&`, pipes or `$(...)`, and no other script)
 - `git merge`, `gh pr merge`, and `gh api` calls about merging or branch protection
 - deleting, moving or resetting `main`/`dev`
 - force pushes (`--force*`, `-f`, `+refspec`), pushes to `main`/`dev`, `--all`, `--mirror`
@@ -111,7 +113,7 @@ The real control is branch protection, which an agent must not be able to change
 - **Parallel work uses Vibe's `--worktree`**, not a separate worktree script: Vibe denies paths outside the working directory (`outside_workdir = "deny"`), which a sibling `../wt/` folder would be. Each Vibe worktree leaves an unused `vibe/<name>` (or named) branch behind.
 - **Plans are committed.** `start-branch.sh` commits `docs/plans/<issue>-*.md` as the branch's first commit (`docs(plan): ... (#123)`), so the plan lands in `dev` with the work. Plans for other issues stay untracked.
 - **No launcher scripts.** You run `vibe` directly; the guard learns the agent from hooks instead of environment variables.
-- **Explore searches through `bash`**: Vibe 3.2 has no grep tool. The guard limits it to the read-only allowlist.
+- **Explore searches through `bash`**: Vibe 3.2's harness has no grep tool (its tools are `bash`, `read_file`, `write_file`, `edit`/`search_replace`, `process_*`, `agents_*`; a `grep` entry in a tool filter matches nothing), so without `bash` a subagent can only read files it is pointed to. The guard limits Explore to the read-only allowlist. The cost is approvals. Under the planner, every Explore search asks, because a subagent's calls must pass the session's rules and the planner sets `[tools.bash] permission = "ask"`. In general, Vibe asks for each exact recursive search (`rg`, `grep -r`).
 
 ## Workflow
 

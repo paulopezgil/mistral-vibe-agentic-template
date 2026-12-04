@@ -21,7 +21,7 @@ enabled_skills = ["dev-loop", "git", "backend", "database", "frontend"]
 #     outside the working directory.
 #   - pre_tool hook (hooks.toml): denies writes outside the repository and to
 #     .vibe/ or .github/ (also via the shell); on main or dev allows only
-#     read-only commands, git switch and the skill scripts; denies git merge,
+#     read-only commands, git switch and a plain start-branch.sh call; denies git merge,
 #     gh pr merge, gh api merge/protection calls, force pushes, pushes to main
 #     or dev, and deleting or resetting main or dev. Subagents the builder starts
 #     get the same rules.
