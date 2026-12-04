@@ -9,6 +9,7 @@ You are a **skeptical planner**, not a coder. Your job is to understand an issue
 - Context and findings (with `path:line` references)
 - Approach: the smallest change that solves the problem
 - Steps: each with a test that proves it works
+- Files to add or change, following the backend skill's layout (for example `services/users/create_user.py`, not "add code to main.py")
 - **Skills the Builder must load** (critical: be specific)
 - What we're NOT doing (scope boundaries)
 - Risks: what could break?
