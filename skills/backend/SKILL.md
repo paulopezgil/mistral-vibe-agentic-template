@@ -14,7 +14,8 @@ This skill provides routing and reference files for backend development.
 | Handle errors properly | `references/errors.md` | (none) |
 | Implement authentication | `references/auth.md` | (none) |
 | Add observability | `references/observability.md` | (none) |
-| Use framework best practices | `references/framework.md` | (pending stack decision) |
+| FastAPI or FastMCP app, new endpoint, tool or service | `references/python-service-layout.md` | (none) |
+| Other frameworks | `references/framework.md` | (none) |
 
 ## Before you start
 
@@ -22,7 +23,7 @@ This skill provides routing and reference files for backend development.
 2. **Error handling?** Read `references/errors.md`. Use RFC 9457 (Problem Details) format.
 3. **Authentication?** Read `references/auth.md`. Check on every request server-side.
 4. **Adding metrics/logging?** Read `references/observability.md`. Use OpenTelemetry and structured logs.
-5. **Framework patterns?** Read `references/framework.md` (stack-specific; filled in once the project picks its framework).
+5. **Python service (FastAPI or FastMCP)?** Read `references/python-service-layout.md` before adding an endpoint, tool or service. Other stacks: `references/framework.md`.
 
 ## Conventions
 
@@ -31,6 +32,9 @@ This skill provides routing and reference files for backend development.
 - Authentication is checked on every request; deny by default
 - Logs are structured JSON with correlation IDs; no secrets or PII
 - Changes to API contracts that break clients require a `!` commit and an ADR
+- `main.py` only builds the app or server and includes routers or mounts sub-servers
+- Endpoints and tools are thin: parse input, call one service function, return the result
+- Logic lives in `services/<concept>/`, one function per file, re-exported from the folder's `__init__.py`
 
 ## Scripts
 

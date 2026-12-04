@@ -20,7 +20,7 @@ How the Builder works, from the first test to "done".
 
 1. **Red.** Write one test for the next behaviour in the plan. Run it. Watch it fail for the reason you expect.
 2. **Green.** Write the least code that makes it pass. Run the whole affected suite.
-3. **Refactor.** Clean up with all tests green. Run them again.
+3. **Refactor.** Clean up with all tests green. Run them again. For backend code, move logic to where the backend skill's layout puts it (`references/python-service-layout.md` for FastAPI/FastMCP: thin endpoints, one function per file in `services/`).
 4. **Commit.** One Conventional Commit per behaviour.
 5. Repeat until every acceptance criterion in the plan has a passing test.
 

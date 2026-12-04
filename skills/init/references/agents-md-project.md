@@ -5,7 +5,7 @@ AGENTS.md is loaded into every Vibe session, so this section tells every agent h
 ## What goes in it
 
 1. **Commands**: the exact commands to install dependencies, run tests, lint (and type check), build, and start a dev server. Include how to run a single test if the runner supports it.
-2. **Layout**: the main folders, one line each. Skip generated and vendored folders.
+2. **Layout**: the main folders, one line each. Skip generated and vendored folders. If the project uses FastAPI or FastMCP, add: "Layout: thin `main`, routers, one function per file in `services/`; see the backend skill."
 3. **Stack**: language and version, framework, database, package manager, CI.
 4. **Gotchas**: anything unusual an agent must know, such as required services (`docker compose up db`), environment variables (names only, never values), generated code that must not be edited, or slow tests.
 
